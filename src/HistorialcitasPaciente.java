@@ -9,48 +9,56 @@ import utils.ApiCliente;
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-
 /**
  *
  * @author quile
  */
 public class HistorialcitasPaciente extends javax.swing.JFrame {
-private String correoUsuarioLogueado;
+    // Variable para guardar el correo del paciente logueado
+
+    private String correoUsuarioLogueado;
+
     /**
      * Creates new form HistorialcitasPaciente
      */
     public HistorialcitasPaciente() {
         initComponents();
+        // Centramos la ventana en pantalla
         setLocationRelativeTo(null);
     }
+
     // Constructor que recibe el correo del paciente que inició sesión
     public HistorialcitasPaciente(String correo) {
         initComponents();
         setLocationRelativeTo(null);
+        // Guardamos el correo del usuario actual
         this.correoUsuarioLogueado = correo;
-        cargarTablaCitas(); // Se carga la tabla automáticamente al abrir
+        // Cargamos automáticamente las citas
+        cargarTablaCitas(); 
     }
-
+// Método para cargar historial de citas en la tabla
     private void cargarTablaCitas() {
         try {
-            // 🌐 Consultamos el endpoint de citas por usuario
+              // URL para consultar citas del paciente
             String url = "http://192.168.107.103:8081/citas/usuario/" + correoUsuarioLogueado;
+            // Hacemos petición GET
             String respuesta = ApiCliente.get(url);
-
+             // Obtenemos modelo de la tabla
             DefaultTableModel modelo = (DefaultTableModel) tblHistorialCitas.getModel();
-            modelo.setRowCount(0); // Limpiar tabla
-
+             // Limpiamos filas anteriores
+            modelo.setRowCount(0); 
+             // Validamos si no hay citas registradas
             if (respuesta == null || respuesta.isEmpty() || respuesta.startsWith("Error")) {
                 JOptionPane.showMessageDialog(this, "No se encontraron citas registradas.");
                 return;
             }
 
-            // Convertimos la respuesta en un arreglo de JSON
+            // Convertimos respuesta JSON en arreglo
             JSONArray array = new JSONArray(respuesta);
-
+            // Recorremos todas las citas
             for (int i = 0; i < array.length(); i++) {
                 JSONObject cita = array.getJSONObject(i);
-
+                 // Datos principales de la cita
                 int id = cita.getInt("id");
                 String fecha = cita.optString("fecha", "---");
                 String estado = cita.optString("estado", "---");
@@ -75,6 +83,7 @@ private String correoUsuarioLogueado;
             JOptionPane.showMessageDialog(this, "Error al cargar el historial de citas.");
         }
     }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -186,9 +195,11 @@ private String correoUsuarioLogueado;
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
-MenuPaciente menu = new MenuPaciente(0, this.correoUsuarioLogueado);
+        // Regresamos al menú del paciente
+        MenuPaciente menu = new MenuPaciente(0, this.correoUsuarioLogueado);
         menu.setVisible(true);
-        this.dispose();    
+        // Cerramos ventana actual
+        this.dispose();
     }//GEN-LAST:event_btnVolverActionPerformed
 
     /**

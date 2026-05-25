@@ -13,41 +13,48 @@ import utils.ApiCliente;
  */
 public class MenuPaciente extends javax.swing.JFrame {
 
+    // Variable que almacena el correo del paciente logueado
     private String correoPacienteGlobal;
+    // Variable auxiliar para guardar el usuario logueado
     private String usuarioLogueado = "";
+    // Variable que almacena el ID del paciente logueado
     private int usuarioIdGlobal;
 
     /**
-     * Creates new form MenuPaciente
+     * Constructor vacío de la ventana MenuPaciente
      */
     public MenuPaciente() {
         initComponents();
-        //setIconImage(new ImageIcon(getClass().getResource("/img/ico.png")).getImage());
+
     }
 
+    /**
+     * Constructor que recibe el ID y correo del paciente logueado
+     */
     public MenuPaciente(int usuarioId, String correo) {
         initComponents();
-
+        // Guardamos los datos del usuario
         this.usuarioIdGlobal = usuarioId;
         this.correoPacienteGlobal = correo;
         this.usuarioLogueado = correo;
 
+        // Verificación en consola
         System.out.println("MENU PACIENTE ID: " + usuarioIdGlobal);
-
+        // Cargar próxima cita automáticamente
         cargarProximaCita();
     }
 
-    // 2. Creamos un segundo constructor que reciba el correo desde el Login
+    // Creamos un segundo constructor que reciba el correo desde el Login
     private void cargarProximaCita() {
 
         try {
-
+            // Realiza petición GET al servidor
             String respuesta = ApiCliente.get(
                     "http://192.168.107.103:8081/citas/proxima/" + correoPacienteGlobal
             );
-
+            // Imprime respuesta para pruebas
             System.out.println("RESPUESTA: " + respuesta);
-
+            // Si no existe cita próxima
             if (respuesta == null
                     || respuesta.trim().isEmpty()
                     || respuesta.trim().equals("null")) {
@@ -55,18 +62,19 @@ public class MenuPaciente extends javax.swing.JFrame {
                 lblProximacita.setText("Aquí se mostrará cuando se aproxime una cita");
                 return;
             }
-
+            // Convertimos respuesta a JSON
             JSONObject json = new JSONObject(respuesta);
-
+             // Obtener fecha de la cita
             String fecha = json.getString("fecha");
-
+            // Obtener información del doctor
             JSONObject doctor = json.getJSONObject("doctor");
             JSONObject usuarioDoctor = doctor.getJSONObject("usuario");
+             // Obtener nombre del doctor
             String nombreDoctor = usuarioDoctor.getString("nombre");
-
+            // Construcción del texto HTML para mostrar en JLabel
             String texto
                     = "<html>"
-                    + "📅 Próxima cita:<br>"
+                    + "📅Próxima cita:<br>"
                     + "🕒 " + fecha + "<br>"
                     + "👨‍⚕️ " + nombreDoctor
                     + "</html>";
@@ -75,7 +83,7 @@ public class MenuPaciente extends javax.swing.JFrame {
 
         } catch (Exception e) {
             e.printStackTrace();
-
+            // Mostrar información
             lblProximacita.setText("Aquí se mostrará cuando se aproxime una cita");
         }
     }
@@ -268,38 +276,46 @@ public class MenuPaciente extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarSesionActionPerformed
+        // Regresa al menú principal
         MenuPrincipal menu = new MenuPrincipal();
         menu.setVisible(true);
+         // Cierra ventana actual
         this.dispose();
     }//GEN-LAST:event_btnCerrarSesionActionPerformed
 
     private void btnAgendarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgendarActionPerformed
+        // Abre ventana para agendar citas
         AgendarCita cita = new AgendarCita(this.usuarioLogueado);
         cita.setVisible(true);
+        // Cierra ventana actual
         this.dispose();
 
     }//GEN-LAST:event_btnAgendarActionPerformed
 
     private void btnHistorialActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHistorialActionPerformed
-HistorialcitasPaciente pantallaCitas = new HistorialcitasPaciente(this.correoPacienteGlobal);
-    pantallaCitas.setVisible(true);
-    this.dispose(); // Cerramos el menú
+        // Abre historial de citas del paciente
+        HistorialcitasPaciente pantallaCitas = new HistorialcitasPaciente(this.correoPacienteGlobal);
+        pantallaCitas.setVisible(true);
+        this.dispose(); // Cerramos el menú
     }//GEN-LAST:event_btnHistorialActionPerformed
 
     private void btnNotificacionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNotificacionActionPerformed
+        // Abre ventana de notificaciones
         Notificaciones n = new Notificaciones(this.usuarioIdGlobal, this.correoPacienteGlobal);
         n.setVisible(true);
+        
+        // Cierra ventana actual
         this.dispose();
     }//GEN-LAST:event_btnNotificacionActionPerformed
 
     private void brnAntecedentesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_brnAntecedentesActionPerformed
-// Imprime en consola para verificar qué ID tiene el menú antes de abrir la ventana
-    System.out.println("Abriendo antecedentes con el ID de usuario: " + this.usuarioIdGlobal);
-
-    AntecedentesPaciente ap = new AntecedentesPaciente(this.usuarioIdGlobal, this.correoPacienteGlobal);
-    ap.setVisible(true);
-    ap.setLocationRelativeTo(null);
-    this.dispose();
+        // Imprime en consola para verificar qué ID tiene el menú antes de abrir la ventana
+        System.out.println("Abriendo antecedentes con el ID de usuario: " + this.usuarioIdGlobal);
+         // Abrir pantalla de antecedentes clínicos
+        AntecedentesPaciente ap = new AntecedentesPaciente(this.usuarioIdGlobal, this.correoPacienteGlobal);
+        ap.setVisible(true);
+        ap.setLocationRelativeTo(null);
+        this.dispose();
     }//GEN-LAST:event_brnAntecedentesActionPerformed
 
     /**

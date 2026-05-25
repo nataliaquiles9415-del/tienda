@@ -13,8 +13,9 @@ import utils.ApiCliente;
 
 public class Registro extends javax.swing.JFrame {
 
-    /**
-     * Creates new form Registro
+     /**
+     * Constructor principal de la ventana Registro.
+     * Inicializa todos los componentes gráficos.
      */
     public Registro() {
         initComponents();
@@ -262,6 +263,7 @@ public class Registro extends javax.swing.JFrame {
     }//GEN-LAST:event_txtDireccionActionPerformed
 
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
+        // Creamos el menú principal
         MenuPrincipal menu = new MenuPrincipal();
 
         menu.setVisible(true);
@@ -270,7 +272,7 @@ public class Registro extends javax.swing.JFrame {
     }//GEN-LAST:event_btnVolverActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-
+    // Validación de campos vacíos
 
     if (txtNombre.getText().isEmpty()
             || txtCorreo.getText().isEmpty()
@@ -278,21 +280,21 @@ public class Registro extends javax.swing.JFrame {
             || txtDireccion.getText().isEmpty()
             || pfContraseña.getPassword().length == 0
             || pfConContraseña.getPassword().length == 0) {
-
+        // Mensaje si faltan campos por llenar
         JOptionPane.showMessageDialog(this, "Complete todos los campos");
 
     } else {
-
+        // Obtener contraseña principal
         String contraseña = new String(pfContraseña.getPassword());
 
         String confirmar = new String(pfConContraseña.getPassword());
-
+        // Validar que ambas contraseñas coincidan
         if (!contraseña.equals(confirmar)) {
 
             JOptionPane.showMessageDialog(this, "Las contraseñas no coinciden");
 
         } else {
-
+            // Obtener información del formulario
             String nombre = txtNombre.getText();
 
             String correo = txtCorreo.getText();
@@ -302,7 +304,7 @@ public class Registro extends javax.swing.JFrame {
             String direccion = txtDireccion.getText();
 
             String rol = cmbRol.getSelectedItem().toString();
-
+            // Crear JSON manualmente para enviarlo al backend
             String json = "{"
                     + "\"nombre\":\"" + nombre + "\","
                     + "\"correo\":\"" + correo + "\","
@@ -316,15 +318,15 @@ public class Registro extends javax.swing.JFrame {
                     "http://192.168.107.103:8081/usuarios",
                     json
             );
-
+            // Mostrar respuesta del servidor en consola
             System.out.println(respuesta);
 
             JOptionPane.showMessageDialog(this, "Cuenta creada correctamente");
-
+            // Regresar al menú principal
             MenuPrincipal menu = new MenuPrincipal();
 
             menu.setVisible(true);
-
+            // Cerrar ventana actual
             this.dispose();
         }
     }

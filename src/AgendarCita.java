@@ -15,22 +15,23 @@ import javax.swing.JOptionPane;
 import utils.CargarDatos;
 
 public class AgendarCita extends javax.swing.JFrame {
-
+    // Guarda el ID y correo del paciente actual
     private int usuarioIdGlobal;
     private String correoPacienteGlobal = "";
 
     /**
-     * Creates new form AgendarCita
+     *  Constructor vacío
      */
     public AgendarCita() {
         initComponents();
     }
 
-    // Constructor con Parámetro (El que usa tu MenuPaciente)
-// Constructor con Parámetro
-// Constructor con Parámetro (El que usa tu MenuPaciente)
+     /**
+     * Constructor que recibe el correo del paciente
+     */
     public AgendarCita(String correoPaciente) {
         initComponents();
+         // Guarda el correo del paciente
         this.correoPacienteGlobal = correoPaciente;
         lblPaciente.setText(correoPaciente);
 
@@ -39,24 +40,24 @@ public class AgendarCita extends javax.swing.JFrame {
         // =========================
         CargarDatos.cargarSintomas(cbSintoma);
 
-        // =========================
+
         // CARGAR ESPECIALIDADES
-        // =========================
+        
         CargarDatos.cargarEspecialidades(cbEspecialidad);
 
-        // =========================
+      
         // SELECCIONAR PRIMERA
-        // =========================
+       
         if (cbEspecialidad.getItemCount() > 0) {
-
+            // Selecciona automáticamente la primera especialidad
             cbEspecialidad.setSelectedIndex(0);
 
-            // FORZAR CARGA
+            // Carga doctores de la especialidad
             CargarDatos.cargarDoctoresPorEspecialidad(
                     cbEspecialidad,
                     cbDoctor
             );
-            // 1. Limpiamos los ítems manuales que se pusieron en el diseño
+            // 1. Limpiamos los ítems manuales que se pusimos en el diseño
             cbFecha.removeAllItems();
 
             // 2. Obtenemos la fecha de hoy usando la API de Java 8+
@@ -68,30 +69,29 @@ public class AgendarCita extends javax.swing.JFrame {
             }
         }
 
-        // =========================
-        // HORAS
-        // =========================
+
+        // CARGAR HORAS DISPONIBLES
         CargarDatos.cargarHorasDisponibles(
                 cbDoctor,
                 cbFecha,
                 cbHora
         );
 
-        // =========================
+
         // EVENTO ESPECIALIDAD
-        // =========================
+
         cbEspecialidad.addActionListener(
                 new java.awt.event.ActionListener() {
 
             public void actionPerformed(
                     java.awt.event.ActionEvent evt
             ) {
-
+                // Actualiza doctores según especialidad
                 CargarDatos.cargarDoctoresPorEspecialidad(
                         cbEspecialidad,
                         cbDoctor
                 );
-
+                // Actualiza horas disponibles
                 CargarDatos.cargarHorasDisponibles(
                         cbDoctor,
                         cbFecha,
@@ -100,16 +100,16 @@ public class AgendarCita extends javax.swing.JFrame {
             }
         });
 
-        // =========================
+   
         // EVENTO DOCTOR
-        // =========================
+   
         cbDoctor.addActionListener(
                 new java.awt.event.ActionListener() {
 
             public void actionPerformed(
                     java.awt.event.ActionEvent evt
             ) {
-
+                // Recarga horas disponibles
                 CargarDatos.cargarHorasDisponibles(
                         cbDoctor,
                         cbFecha,
@@ -118,16 +118,16 @@ public class AgendarCita extends javax.swing.JFrame {
             }
         });
 
-        // =========================
+     
         // EVENTO FECHA
-        // =========================
+   
         cbFecha.addActionListener(
                 new java.awt.event.ActionListener() {
 
             public void actionPerformed(
                     java.awt.event.ActionEvent evt
             ) {
-
+                   // Carga inicial de horas
                 CargarDatos.cargarHorasDisponibles(
                         cbDoctor,
                         cbFecha,

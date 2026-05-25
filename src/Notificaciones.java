@@ -12,66 +12,84 @@ import utils.ApiCliente;
  * @author Jazmín
  */
 public class Notificaciones extends javax.swing.JFrame {
+    // Variables globales para mantener la sesión activa del usuario
 
-private int usuarioIdGlobal;
+    private int usuarioIdGlobal;
     private String correoPacienteGlobal;
     private String rolGlobal = "PACIENTE";
     private String correoDoctorGlobal;
 
     /**
-     * Creates new form NotificacionesPaciente
+     * Constructor vacío. Inicializa únicamente los componentes visuales.
      */
     public Notificaciones() {
         initComponents();
     }
-
-public Notificaciones(int usuarioId, String correo) {
+    
+    /**
+     * Constructor para PACIENTE.
+     * Recibe el ID y correo del usuario para cargar sus notificaciones.
+     */
+    public Notificaciones(int usuarioId, String correo) {
         initComponents();
+        // Guardamos los datos del usuario logueado
         this.usuarioIdGlobal = usuarioId;
         this.correoPacienteGlobal = correo;
-this.rolGlobal = "PACIENTE";
-
-
+        // Por defecto el rol será paciente
+        this.rolGlobal = "PACIENTE";
+        // Cargamos las notificaciones del usuario
         cargarNotificaciones();
     }
-public Notificaciones(int usuarioId, String correo, String rol) {
+     
+    /**
+     * Constructor general para cualquier tipo de usuario.
+     * Permite reutilizar esta ventana para ADMIN, DOCTOR y PACIENTE.
+     */
+    public Notificaciones(int usuarioId, String correo, String rol) {
         initComponents();
+        // Guardamos los datos del usuario actual
         this.usuarioIdGlobal = usuarioId;
         this.correoPacienteGlobal = correo;
+        // Convertimos el rol a mayúsculas por seguridad
         this.rolGlobal = rol.toUpperCase(); // Guarda "PACIENTE", "DOCTOR" o "ADMIN"
 
         cargarNotificaciones();
     }
 
-   // 🌐 MÉTODO ÚNICO CORREGIDO PARA EVITAR DUPLICIDAD
+    /**
+     * Método encargado de obtener las notificaciones desde el backend.
+     * Consulta las notificaciones del usuario autenticado y las muestra
+     * dentro del JTextArea.
+     */
     private void cargarNotificaciones() {
         try {
-            System.out.println("Sincronizando notificaciones para Usuario ID: " + usuarioIdGlobal); 
+            System.out.println("Sincronizando notificaciones para Usuario ID: " + usuarioIdGlobal);
 
-            // 1. Limpiar el JTextArea
+            // Limpiamos el área de texto antes de cargar nuevos datos
             txNotificaciones.setText("");
 
-            // 2. Control por si el ID viaja en 0 (Sesión inválida)
+            // Validamos que exista un ID válido
             if (usuarioIdGlobal == 0) {
-                txNotificaciones.setText("⚠️ Error: Sesión de usuario no identificada.");
+                txNotificaciones.setText("️ Error: Sesión de usuario no identificada.");
                 return;
             }
 
-            // 3. Llamada al Backend
+           // Construimos la URL del backend
             String url = "http://192.168.107.103:8081/notificaciones/usuario/" + usuarioIdGlobal;
+            // Realizamos la petición GET al servidor
             String respuesta = ApiCliente.get(url);
 
             System.out.println("RESPUESTA DESDE EL SERVIDOR: " + respuesta);
-
+            // Convertimos la respuesta JSON en arreglo
             JSONArray array = new JSONArray(respuesta);
 
-            // 4. Si la respuesta viene vacía
+            // Validamos si no existen notificaciones
             if (array.length() == 0) {
                 txNotificaciones.setText("🔔 No tienes notificaciones recientes por el momento.");
                 return;
             }
 
-            // 5. Recorrer y pintar los datos exactos de la Base de Datos
+            //  Recorrer los datos exactos de la Base de Datos
             for (int i = 0; i < array.length(); i++) {
                 JSONObject obj = array.getJSONObject(i);
 
@@ -216,49 +234,49 @@ public Notificaciones(int usuarioId, String correo, String rol) {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnActualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarActionPerformed
-cargarNotificaciones(); // Llama al método principal optimizado
+        cargarNotificaciones(); // Llama al método principal optimizado
         javax.swing.JOptionPane.showMessageDialog(this, "Notificaciones sincronizadas con éxito.", "Actualizado", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-    
+
     }//GEN-LAST:event_btnActualizarActionPerformed
 
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
-    // 1. Evaluamos qué rol abrió esta ventana para regresar al menú correspondiente con sus datos intactos
-    if (this.rolGlobal != null) {
-        switch (this.rolGlobal.toUpperCase()) {
-            case "ADMIN":
-                MenuAdministrador menuAdmin = new MenuAdministrador(this.usuarioIdGlobal, this.correoPacienteGlobal);
-                menuAdmin.setVisible(true);
-                menuAdmin.setLocationRelativeTo(null);
-                break;
-                
-            case "PACIENTE":
-                // 🔑 CORREGIDO: Le pasamos de vuelta sus credenciales al menú del paciente
-                MenuPaciente menuPaciente = new MenuPaciente(this.usuarioIdGlobal, this.correoPacienteGlobal); 
-                menuPaciente.setVisible(true);
-                menuPaciente.setLocationRelativeTo(null);
-                break;
-                
-            case "DOCTOR":
-                // 🔑 CORREGIDO: Le devolvemos el ID y el correo al MenuDoctor para que no se vacíe
-                MenuDoctor menuDoc = new MenuDoctor(this.usuarioIdGlobal, this.correoPacienteGlobal);
-                menuDoc.setVisible(true);
-                menuDoc.setLocationRelativeTo(null);
-                break;
-                
-            default:
-                MenuPrincipal login = new MenuPrincipal();
-                login.setVisible(true);
-                login.setLocationRelativeTo(null);
-                break;
-        }
-    } else {
-        MenuPrincipal login = new MenuPrincipal();
-        login.setVisible(true);
-        login.setLocationRelativeTo(null);
-    }
+        // 1. Evaluamos qué rol abrió esta ventana para regresar al menú correspondiente con sus datos intactos
+        if (this.rolGlobal != null) {
+            switch (this.rolGlobal.toUpperCase()) {
+                case "ADMIN":
+                    MenuAdministrador menuAdmin = new MenuAdministrador(this.usuarioIdGlobal, this.correoPacienteGlobal);
+                    menuAdmin.setVisible(true);
+                    menuAdmin.setLocationRelativeTo(null);
+                    break;
 
-    // 2. Cierra la ventana de notificaciones sin tumbar la aplicación
-    this.dispose();   
+                case "PACIENTE":
+                    // Le pasamos de vuelta sus credenciales al menú del paciente
+                    MenuPaciente menuPaciente = new MenuPaciente(this.usuarioIdGlobal, this.correoPacienteGlobal);
+                    menuPaciente.setVisible(true);
+                    menuPaciente.setLocationRelativeTo(null);
+                    break;
+
+                case "DOCTOR":
+                    // Le devolvemos el ID y el correo al MenuDoctor para que no se vacíe
+                    MenuDoctor menuDoc = new MenuDoctor(this.usuarioIdGlobal, this.correoPacienteGlobal);
+                    menuDoc.setVisible(true);
+                    menuDoc.setLocationRelativeTo(null);
+                    break;
+
+                default:
+                    MenuPrincipal login = new MenuPrincipal();
+                    login.setVisible(true);
+                    login.setLocationRelativeTo(null);
+                    break;
+            }
+        } else {
+            MenuPrincipal login = new MenuPrincipal();
+            login.setVisible(true);
+            login.setLocationRelativeTo(null);
+        }
+
+        // 2. Cierra la ventana de notificaciones sin tumbar la aplicación
+        this.dispose();
     }//GEN-LAST:event_btnVolverActionPerformed
 
     /**

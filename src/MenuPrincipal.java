@@ -15,12 +15,13 @@ import utils.ApiCliente;
 
 public class MenuPrincipal extends javax.swing.JFrame {
 
-    /**
-     * Creates new form MenuPrincipal
+     /**
+     * Constructor principal de la ventana MenuPrincipal
      */
     public MenuPrincipal() {
+        // Inicializa todos los componentes gráficos
         initComponents();
-        //setIconImage(new ImageIcon(getClass().getResource("/img/ico.png")).getImage());
+        
     }
    
 
@@ -235,6 +236,8 @@ public class MenuPrincipal extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnRegistrarmeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarmeActionPerformed
+        
+        // Crear ventana de registro
         Registro registro = new Registro();
         registro.setVisible(true);
         this.dispose();
@@ -244,43 +247,45 @@ public class MenuPrincipal extends javax.swing.JFrame {
     String correo = txtUsuario.getText();
     String password = txtContraseña.getText();
     String rol = bmRol.getSelectedItem().toString();
-
+ 
+     // Crear JSON manualmente para enviar al servidor
     String json = "{"
             + "\"correo\":\"" + correo + "\","
             + "\"password\":\"" + password + "\""
             + "}";
 
-// CORREGIDO: Se eliminó el espacio después de las diagonales
+    // Petición POST al servidor para iniciar sesión
     String respuesta = ApiCliente.post(
             "http://192.168.107.103:8081/usuarios/login",
             json
     );
-
+     // Mostrar respuesta en consola
    System.out.println("LOGIN RESPONSE: " + respuesta);
-
+ // Verificar si el login fue correcto
 if (respuesta != null && respuesta.contains("\"rol\":\"" + rol + "\"")) {
 
     try {
-
+        // Convertir respuesta a JSON
         JSONObject obj = new JSONObject(respuesta);
 
-        // 🔥 AQUÍ SE OBTIENE EL ID (ESTO ES LO IMPORTANTE)
+        // AQUÍ SE OBTIENE EL ID 
         int usuarioId = obj.getInt("id");
 
         JOptionPane.showMessageDialog(this, "Bienvenido");
-
+        
+        // Validar tipo de rol
         if (rol.equals("ADMIN")) {
-
+             // Abrir menú administrador
             new MenuAdministrador().setVisible(true);
 
         } else if (rol.equals("DOCTOR")) {
 
-            // 👇 AQUÍ VA LO QUE PREGUNTAS
+            // Abrir menú doctor
             new MenuDoctor(usuarioId, correo).setVisible(true);
 
         } else {
 
-            // 👇 AQUÍ TAMBIÉN
+            // Abrir menú paciente
             new MenuPaciente(usuarioId, correo).setVisible(true);
         }
 
@@ -297,7 +302,7 @@ if (respuesta != null && respuesta.contains("\"rol\":\"" + rol + "\"")) {
     }//GEN-LAST:event_btnLoginActionPerformed
 
     private void btnCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarSesionActionPerformed
-    // 1. Mostramos un mensaje de confirmación al usuario
+     // Mostrar ventana de confirmación
     int opcion = javax.swing.JOptionPane.showConfirmDialog(
         this, 
         "¿Estás seguro de que deseas cerrar sesión y salir del sistema?", 
@@ -306,7 +311,7 @@ if (respuesta != null && respuesta.contains("\"rol\":\"" + rol + "\"")) {
         javax.swing.JOptionPane.QUESTION_MESSAGE
     );
     
-    // 2. Si el usuario responde que SÍ (opción YES_OPTION)
+   // Si el usuario confirma salir
     if (opcion == javax.swing.JOptionPane.YES_OPTION) {
         // Cierra todas las ventanas abiertas y mata el proceso de Java por completo
         System.exit(0); 

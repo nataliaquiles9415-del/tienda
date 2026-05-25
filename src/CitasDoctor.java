@@ -9,44 +9,50 @@ import utils.ApiCliente;
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-
 /**
  *
  * @author quile
  */
 public class CitasDoctor extends javax.swing.JFrame {
-private String correoDoctor = "";
+    // Guarda correo e ID del doctor logueado
+
+    private String correoDoctor = "";
     private int usuarioIdDoctor;
+
     /**
-     * Creates new form InfoDoctores
+     * Constructor vacío
      */
     public CitasDoctor() {
         initComponents();
         cargarCitas();
     }
-    
-public CitasDoctor(int usuarioId, String correo) {
-initComponents();
+
+    public CitasDoctor(int usuarioId, String correo) {
+        initComponents();
+        // Guarda datos del doctor
         this.usuarioIdDoctor = usuarioId;
         this.correoDoctor = correo;
-        
-        // 🏷️ Mostramos el correo del médico logueado en la interfaz
+
+        // Muestra el correo del doctor en pantalla
         if (lbNombre != null) {
             lbNombre.setText(this.correoDoctor);
         }
-        
+        // Carga las citas del doctor
         cargarCitas();
     }
+    // CARGAR CITAS DEL DOCTOR
 
-  private void cargarCitas() {
-        // 🔑 SEGURO DE VIDA: Si no hay correo, no gastamos recursos llamando a la API
+    private void cargarCitas() {
+        // Verifica que exista correo
         if (correoDoctor == null || correoDoctor.trim().isEmpty()) {
-            System.out.println("⚠️ Alerta: Se intentó cargar citas pero 'correoDoctor' está vacío.");
-            return; 
+            System.out.println("️ Alerta: Se intentó cargar citas pero 'correoDoctor' está vacío.");
+            return;
         }
 
         try {
+            // URL para obtener citas
             String url = "http://192.168.107.103:8081/citas/doctor/" + correoDoctor;
+            // Obtiene respuesta de la API
             String respuesta = ApiCliente.get(url);
 
             // Si la API responde vacío, evitamos que trone el constructor de JSONArray
@@ -54,20 +60,22 @@ initComponents();
                 System.out.println("No se encontraron citas para este doctor.");
                 return;
             }
-
+            // Convierte respuesta a JSON
             JSONArray array = new JSONArray(respuesta);
+            // Modelo de tabla
             DefaultTableModel modelo = new DefaultTableModel();
-
+            // Columnas de la tabla
             modelo.addColumn("ID");
             modelo.addColumn("Paciente");
             modelo.addColumn("Fecha");
             modelo.addColumn("Síntoma");
             modelo.addColumn("Estado");
 
-            // 🕒 Obtenemos la fecha y hora exacta del sistema en este instante
+            // Obtenemos la fecha y hora exacta del sistema en este instante
             java.time.LocalDateTime ahora = java.time.LocalDateTime.now();
-
+              // Recorre todas las citas
             for (int i = 0; i < array.length(); i++) {
+                 // Obtiene datos de la cita
                 JSONObject obj = array.getJSONObject(i);
                 String id = obj.getInt("id") + "";
                 String paciente = obj.getJSONObject("usuario").getString("nombre");
@@ -75,13 +83,15 @@ initComponents();
                 String sintoma = obj.getJSONObject("sintoma").getString("nombre");
                 String estado = obj.getString("estado");
 
-                // 🛠️ Procesamos la fecha para poder compararla correctamente en Java
+                // ️ Procesamos la fecha para poder compararla correctamente en Java
                 try {
+                    // Convierte formato de fecha
                     String fechaParseable = fechaOriginal.replace(" ", "T");
                     java.time.LocalDateTime fechaCita = java.time.LocalDateTime.parse(fechaParseable);
 
-                    // 🔍 Evaluación dinámica del estado basado en el tiempo:
+                      // Si la cita ya pasó
                     if (fechaCita.isBefore(ahora)) {
+                         // Evita cambiar canceladas
                         if (!estado.equalsIgnoreCase("CANCELADA")) {
                             estado = "FINALIZADA";
                         }
@@ -95,7 +105,7 @@ initComponents();
 
                 modelo.addRow(new Object[]{id, paciente, fechaLimpia, sintoma, estado});
             }
-
+             // Coloca modelo en la tabla
             tblCitas.setModel(modelo);
 
         } catch (Exception e) {
@@ -103,6 +113,7 @@ initComponents();
             JOptionPane.showMessageDialog(this, "Error al cargar citas del doctor.");
         }
     }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -228,10 +239,12 @@ initComponents();
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
-   MenuDoctor doctor = new MenuDoctor(usuarioIdDoctor, correoDoctor);
+        // Regresa al menú del doctor
+        MenuDoctor doctor = new MenuDoctor(usuarioIdDoctor, correoDoctor);
         doctor.setVisible(true);
+         // Cierra ventana actual
         this.dispose();
-    
+
     }//GEN-LAST:event_btnVolverActionPerformed
 
     /**

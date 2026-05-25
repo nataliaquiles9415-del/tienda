@@ -7,55 +7,64 @@ import utils.ApiCliente;
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-
 /**
  *
  * @author quile
  */
 public class AntecedentesPaciente extends javax.swing.JFrame {
-private int usuarioIdGlobal;
+    // Guarda el ID y correo del paciente
+
+    private int usuarioIdGlobal;
     private String correoPacienteGlobal;
+
     /**
-     * Creates new form AntecedentesPaciente
+     * Constructor Vacío
      */
     public AntecedentesPaciente() {
         initComponents();
     }
-    
-public AntecedentesPaciente(int usuarioId, String correoPaciente) {
+
+    public AntecedentesPaciente(int usuarioId, String correoPaciente) {
         initComponents();
+        // Guarda datos globales del usuario
         this.usuarioIdGlobal = usuarioId;
         this.correoPacienteGlobal = correoPaciente;
-        cargarAntecedentes(); // Intenta buscar datos existentes al abrir
+        // Carga antecedentes si existen
+        cargarAntecedentes();
     }
+    // CARGAR ANTECEDENTES
 
-private void cargarAntecedentes() {
-    if (this.usuarioIdGlobal <= 0) {
-        System.out.println("Aviso: ID de usuario inválido.");
-        return;
-    }
-
-    try {
-        String url = "http://192.168.107.103:8081/historial/usuario/" + this.usuarioIdGlobal;
-        String respuesta = ApiCliente.get(url);
-
-        // Si el servidor responde con datos válidos
-        if (respuesta != null && !respuesta.trim().isEmpty() && !respuesta.contains("404")) {
-            org.json.JSONObject obj = new org.json.JSONObject(respuesta);
-
-            txtTipoSangre.setText(obj.optString("tipoSangre", ""));
-            txtAlergias.setText(obj.optString("alergias", ""));
-            txtAntecedentes.setText(obj.optString("antecedentes", ""));
-            txtEnfermedades.setText(obj.optString("enfermedadesCronicas", ""));
-            txtMedicamento.setText(obj.optString("medicamentos", ""));
-            System.out.println("Antecedentes cargados con éxito.");
+    private void cargarAntecedentes() {
+        // Verifica que el ID sea válido
+        if (this.usuarioIdGlobal <= 0) {
+            System.out.println("Aviso: ID de usuario inválido.");
+            return;
         }
-    } catch (Exception e) {
-        // Capturamos el FileNotFoundException (404) aquí para que la app no explote.
-        // Imprimimos un mensaje amigable en la consola en lugar de todo el error rojo.
-        System.out.println("Nota: El usuario no tiene antecedentes previos en la BD. Listo para crear registro nuevo.");
+
+        try {
+            // URL para obtener historial
+            String url = "http://192.168.107.103:8081/historial/usuario/" + this.usuarioIdGlobal;
+            // Obtiene respuesta del servidor
+            String respuesta = ApiCliente.get(url);
+
+            // Verifica si existen datos válidos
+            if (respuesta != null && !respuesta.trim().isEmpty() && !respuesta.contains("404")) {
+                // Convierte respuesta a JSON
+                org.json.JSONObject obj = new org.json.JSONObject(respuesta);
+                // Llena los campos
+                txtTipoSangre.setText(obj.optString("tipoSangre", ""));
+                txtAlergias.setText(obj.optString("alergias", ""));
+                txtAntecedentes.setText(obj.optString("antecedentes", ""));
+                txtEnfermedades.setText(obj.optString("enfermedadesCronicas", ""));
+                txtMedicamento.setText(obj.optString("medicamentos", ""));
+                System.out.println("Antecedentes cargados con éxito.");
+            }
+        } catch (Exception e) {
+            // Capturamos el FileNotFoundException (404) aquí para que la app no explote.
+            // Imprimimos un mensaje amigable en la consola en lugar de todo el error rojo.
+            System.out.println("Nota: El usuario no tiene antecedentes previos en la BD. Listo para crear registro nuevo.");
+        }
     }
-}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -319,35 +328,41 @@ private void cargarAntecedentes() {
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
 
     }//GEN-LAST:event_btnVolverActionPerformed
-
+    // BOTÓN GUARDAR
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-       try {
+        try {
+            // Crea objeto JSON
             JSONObject json = new JSONObject();
+            // Guarda datos escritos
             json.put("tipoSangre", txtTipoSangre.getText().trim());
             json.put("alergias", txtAlergias.getText().trim());
             json.put("antecedentes", txtAntecedentes.getText().trim());
             json.put("enfermedadesCronicas", txtEnfermedades.getText().trim());
             json.put("medicamentos", txtMedicamento.getText().trim());
 
-            // Enviamos el JSON al controlador inteligente en IntelliJ
+            // URL del servidor
             String url = "http://192.168.107.103:8081/historial/guardar/" + this.usuarioIdGlobal;
+            // Envía datos al servidor
             String respuesta = ApiCliente.post(url, json.toString());
-
+            // Verifica si se guardó correctamente
             if (respuesta != null && !respuesta.contains("Error")) {
                 JOptionPane.showMessageDialog(this, "Antecedentes médicos actualizados con éxito.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
             } else {
                 JOptionPane.showMessageDialog(this, "No se pudo guardar la información.", "Error", JOptionPane.ERROR_MESSAGE);
             }
         } catch (Exception e) {
+            // Error de conexión
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Error al conectar con el servidor.", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnGuardarActionPerformed
-
+// BOTÓN VOLVER
     private void btnVolver1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolver1ActionPerformed
-       MenuPaciente mp = new MenuPaciente(this.usuarioIdGlobal, this.correoPacienteGlobal);
+        // Regresa al menú del paciente
+        MenuPaciente mp = new MenuPaciente(this.usuarioIdGlobal, this.correoPacienteGlobal);
         mp.setVisible(true);
         mp.setLocationRelativeTo(null);
+        // Cierra ventana actual
         this.dispose();
     }//GEN-LAST:event_btnVolver1ActionPerformed
 

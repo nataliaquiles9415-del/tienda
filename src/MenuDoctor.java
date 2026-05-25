@@ -8,92 +8,109 @@ import utils.ApiCliente;
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-
 /**
  *
  * @author Jazmín
  */
 public class MenuDoctor extends javax.swing.JFrame {
-private int usuarioId;
+    //  Variables globales para almacenar el ID y correo del doctor logueado
+
+    private int usuarioId;
     private String correo;
-        private String correoDoctorGlobal;
-private int usuarioIdGlobal;
+    //  Variables adicionales de apoyo para manejo global de sesión
+    private String correoDoctorGlobal;
+    private int usuarioIdGlobal;
+
     /**
-     * Creates new form MenuDoctor
+     *  Constructor vacío de la ventana MenuDoctor
      */
+
     public MenuDoctor() {
         initComponents();
     }
-    
 
-public MenuDoctor(int usuarioId) {
-    initComponents();
-    this.usuarioId = usuarioId;
-}
-
-public MenuDoctor(int usuarioId, String correo) {
+    public MenuDoctor(int usuarioId) {
         initComponents();
         this.usuarioId = usuarioId;
+    }
+    
+    /**
+     * ️ Constructor principal que recibe ID y correo del doctor
+     */
+    public MenuDoctor(int usuarioId, String correo) {
+        initComponents();
+        // Guardamos los datos del doctor logueado
+        this.usuarioId = usuarioId;
         this.correo = correo;
-        
-        jLabel3.setText("BIENVENIDO DOCTOR"); 
-        
-        // 📅 Llamamos al método para cargar la siguiente cita de manera segura
+
+        jLabel3.setText("BIENVENIDO DOCTOR");
+
+         // Cargamos automáticamente la próxima cita del médico
         obtenerProximaCita();
     }
+    /**
+     * Método encargado de buscar y mostrar
+     * la próxima cita disponible del doctor
+     */
+    private void obtenerProximaCita() {
+        try {
+            //  Consumimos la API para obtener citas del doctor
+            String respuesta = ApiCliente.get("http://192.168.107.103:8081/citas/doctor/" + this.correo);
+            // Convertimos la respuesta JSON en un arreglo
+            org.json.JSONArray array = new org.json.JSONArray(respuesta);
 
-private void obtenerProximaCita() {
-    try {
-        // 1. Solicitamos todas las citas asignadas al correo de este doctor
-        String respuesta = ApiCliente.get("http://192.168.107.103:8081/citas/doctor/" + this.correo);
-        org.json.JSONArray array = new org.json.JSONArray(respuesta);
+            //(Obtenemos la fecha y hora actual del sistema)
+            java.time.LocalDateTime ahora = java.time.LocalDateTime.now();
+             // Variables auxiliares para guardar la cita más cercana
+            org.json.JSONObject citaMasCercana = null;
+            java.time.LocalDateTime fechaCitaMasCercana = null;
 
-        // 获取当前系统时间 (Obtenemos la fecha y hora actual del sistema)
-        java.time.LocalDateTime ahora = java.time.LocalDateTime.now();
-        org.json.JSONObject citaMasCercana = null;
-        java.time.LocalDateTime fechaCitaMasCercana = null;
+            //  Recorremos todas las citas del doctor buscando la próxima válida
+            for (int i = 0; i < array.length(); i++) {
+                org.json.JSONObject cita = array.getJSONObject(i);
+                 // Obtenemos la fecha de la cita
+                String fechaStr = cita.getString("fecha"); 
 
-        // 2. Recorremos todas las citas del doctor buscando la próxima válida
-        for (int i = 0; i < array.length(); i++) {
-            org.json.JSONObject cita = array.getJSONObject(i);
-            String fechaStr = cita.getString("fecha"); // Ejemplo: "2026-05-24T10:00:00" o con espacios
-            
-            // Reemplazamos espacio por 'T' temporalmente para asegurar un parseo correcto en Java
-            fechaStr = fechaStr.replace(" ", "T");
-            
-            // Convertimos el texto de la base de datos a un objeto LocalDateTime comparable
-            java.time.LocalDateTime fechaCita = java.time.LocalDateTime.parse(fechaStr);
+                // Reemplazamos espacio por 'T' temporalmente para asegurar un parseo correcto en Java
+                fechaStr = fechaStr.replace(" ", "T");
 
-            // 🔍 FILTRO 1: ¿La cita es en el futuro o es justamente hoy/ahora mismo?
-            if (fechaCita.isAfter(ahora) || fechaCita.isEqual(ahora)) {
-                
-                // 🔍 FILTRO 2: Si es la primera que encontramos en el futuro, o es más cercana que la anterior guardada
-                if (fechaCitaMasCercana == null || fechaCita.isBefore(fechaCitaMasCercana)) {
-                    citaMasCercana = cita;
-                    fechaCitaMasCercana = fechaCita;
+                // Convertimos el texto de la base de datos a un objeto LocalDateTime comparable
+                java.time.LocalDateTime fechaCita = java.time.LocalDateTime.parse(fechaStr);
+
+                /**
+                 * Validamos si la cita es futura
+                 * o exactamente igual a la fecha actual
+                 */
+                if (fechaCita.isAfter(ahora) || fechaCita.isEqual(ahora)) {
+
+                    //  Si es la primera que encontramos en el futuro, o es más cercana que la anterior guardada
+                    if (fechaCitaMasCercana == null || fechaCita.isBefore(fechaCitaMasCercana)) {
+                        citaMasCercana = cita;
+                        fechaCitaMasCercana = fechaCita;
+                    }
                 }
             }
-        }
 
-        // 3. Evaluamos el resultado final para actualizar la interfaz
-        if (citaMasCercana != null) {
-            // Si encontramos una cita futura o de hoy, extraemos sus datos
-            String fechaHoraFinal = citaMasCercana.getString("fecha").replace("T", " ");
-            String paciente = citaMasCercana.getJSONObject("usuario").getString("nombre");
-            
-            // Mostramos la información de forma vistosa usando saltos de línea HTML
-            lbNotificaciones.setText("<html><b>Próxima cita:</b><br>📅 " + fechaHoraFinal + "<br>👤 Paciente: " + paciente + "</html>");
-        } else {
-            // Si recorrió todo el ciclo y ninguna cita está en el futuro, o no hay registros
-            lbNotificaciones.setText("<html><b>Aún no hay citas próximas</b></html>");
-        }
+            // Evaluamos el resultado final para actualizar la interfaz
+            if (citaMasCercana != null) {
+                // Si encontramos una cita futura o de hoy, extraemos sus datos
+                String fechaHoraFinal = citaMasCercana.getString("fecha").replace("T", " ");
+                String paciente = citaMasCercana.getJSONObject("usuario").getString("nombre");
 
-    } catch (Exception e) {
-        e.printStackTrace();
-        // Evitamos que se rompa la interfaz visual si el servidor llegara a fallar temporalmente
-        lbNotificaciones.setText("<html><font color='red'>Error al conectar con las citas</font></html>");
+                // Mostramos la información de forma vistosa usando saltos de línea HTML
+                lbNotificaciones.setText("<html><b>Próxima cita:</b><br>? " + fechaHoraFinal + "<br>👤 Paciente: " + paciente + "</html>");
+            } else {
+                // Si recorrió todo el ciclo y ninguna cita está en el futuro, o no hay registros
+                lbNotificaciones.setText("<html><b>Aún no hay citas próximas</b></html>");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            // Evitamos que se rompa la interfaz visual si el servidor llegara a fallar temporalmente
+            lbNotificaciones.setText("<html><font color='red'>Error al conectar con las citas</font></html>");
+        }
     }
-}
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -257,33 +274,33 @@ private void obtenerProximaCita() {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnVerCitasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVerCitasActionPerformed
-CitasDoctor citas = new CitasDoctor(this.usuarioId, this.correo);
+        CitasDoctor citas = new CitasDoctor(this.usuarioId, this.correo);
         citas.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btnVerCitasActionPerformed
 
     private void btnCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarSesionActionPerformed
-    MenuPrincipal login = new MenuPrincipal();
+        MenuPrincipal login = new MenuPrincipal();
         login.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btnCerrarSesionActionPerformed
 
     private void btnNotifiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNotifiActionPerformed
-// 🌟 CORREGIDO: Usamos las variables que sí contienen los datos reales del Doctor
+//  CORREGIDO: Usamos las variables que sí contienen los datos reales del Doctor
         Notificaciones varNotif = new Notificaciones(this.usuarioId, this.correo, "DOCTOR");
-        
+
         varNotif.setVisible(true);
         varNotif.setLocationRelativeTo(null);
-        
+
         // Cerramos el menú actual para mantener limpia la pantalla
         this.dispose();
     }//GEN-LAST:event_btnNotifiActionPerformed
 
     private void btnHistorialClinicoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHistorialClinicoActionPerformed
 // Llama al constructor número 2 pasándole el ID y Correo del Doctor
-    HistorialPaciente ventanaHistorial = new HistorialPaciente(this.usuarioId, this.correo);
-    ventanaHistorial.setVisible(true);
-    this.dispose();
+        HistorialPaciente ventanaHistorial = new HistorialPaciente(this.usuarioId, this.correo);
+        ventanaHistorial.setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_btnHistorialClinicoActionPerformed
 
     /**
