@@ -23,34 +23,36 @@ public class AdministrarCitas extends javax.swing.JFrame {
         setLocationRelativeTo(null);
         cargarCitas();
     }
-private void cargarCitas() {
-        try {
-            // Traemos todas las citas generales del sistema
-            String respuesta = ApiCliente.get("http://192.168.107.103:8081/citas");
+// Método para cargar todas las citas en la tabla
 
+    private void cargarCitas() {
+        try {
+            // Obtiene las citas desde la API
+            String respuesta = ApiCliente.get("http://192.168.107.103:8081/citas");
+            // Si no hay respuesta válida, limpia la tabla
             if (respuesta == null || respuesta.trim().isEmpty() || respuesta.startsWith("Error")) {
                 limpiarTabla();
                 return;
             }
 
-            JSONArray array = new JSONArray(respuesta);
-            DefaultTableModel modelo = (DefaultTableModel) txtCitas.getModel();
+            JSONArray array = new JSONArray(respuesta);// Convierte la respuesta a JSON
+            DefaultTableModel modelo = (DefaultTableModel) txtCitas.getModel();// Obtiene el modelo de la tabla
             modelo.setRowCount(0); // Limpiamos datos viejos
-
+            // Recorre cada cita recibida
             for (int i = 0; i < array.length(); i++) {
                 JSONObject cita = array.getJSONObject(i);
-                
+                // Obtiene datos básicos
                 int id = cita.getInt("id");
                 String fecha = cita.optString("fecha", "Sin fecha");
                 String estado = cita.optString("estado", "PENDIENTE");
-                
+
                 // Extracción segura del Paciente
                 String paciente = "Desconocido";
                 if (cita.has("usuario") && !cita.isNull("usuario")) {
                     paciente = cita.getJSONObject("usuario").optString("nombre", "Desconocido");
                 }
-                
-                // 🛡️ Extracción súper segura del Doctor (evita que la tabla se quede en blanco si es null)
+
+                //️ Extracción súper segura del Doctor (evita que la tabla se quede en blanco si es null)
                 String doctor = "No asignado";
                 if (cita.has("doctor") && !cita.isNull("doctor")) {
                     JSONObject docObj = cita.getJSONObject("doctor");
@@ -58,7 +60,7 @@ private void cargarCitas() {
                         doctor = docObj.getJSONObject("usuario").optString("nombre", "No asignado");
                     }
                 }
-
+                // Agrega la cita a la tabla
                 modelo.addRow(new Object[]{id, paciente, doctor, fecha, estado});
             }
 
@@ -67,7 +69,8 @@ private void cargarCitas() {
             JOptionPane.showMessageDialog(this, "Error al cargar las citas del servidor.");
         }
     }
-private void limpiarTabla() {
+    // Limpia todas las filas de la tabla
+    private void limpiarTabla() {
         DefaultTableModel modelo = (DefaultTableModel) txtCitas.getModel();
         modelo.setRowCount(0);
     }
@@ -220,25 +223,29 @@ private void limpiarTabla() {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
+      // Regresa al menú administrador
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
-MenuAdministrador menu = new MenuAdministrador();
+        MenuAdministrador menu = new MenuAdministrador();
         menu.setVisible(true);
+        // Cierra la ventana actual
         this.dispose();
     }//GEN-LAST:event_btnVolverActionPerformed
-
+     // Marca una cita como finalizada
     private void btnFinalizadaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFinalizadaActionPerformed
-try {
+        try {
+             // Obtiene la fila seleccionada
             int fila = txtCitas.getSelectedRow();
+            // Verifica si seleccionó una cita
             if (fila == -1) {
                 JOptionPane.showMessageDialog(this, "Por favor, seleccione una cita de la tabla.");
                 return;
             }
+            // Obtiene el ID de la cita
             int id = Integer.parseInt(txtCitas.getValueAt(fila, 0).toString());
-            
-            // 🚀 URL CORREGIDA: /citas/estado/{id}/FINALIZADA
+
+             // Cambia el estado a FINALIZADA
             ApiCliente.put("http://192.168.107.103:8081/citas/estado/" + id + "/FINALIZADA");
-            
+
             JOptionPane.showMessageDialog(this, "Cita marcada como Finalizada.");
             cargarCitas();
         } catch (Exception e) {
@@ -246,41 +253,46 @@ try {
             JOptionPane.showMessageDialog(this, "Error al finalizar la cita.");
         }
     }//GEN-LAST:event_btnFinalizadaActionPerformed
-
+     // Cancela una cita
     private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
-try {
+        try {
             int fila = txtCitas.getSelectedRow();
+            // Verifica si hay una cita seleccionada
             if (fila == -1) {
                 JOptionPane.showMessageDialog(this, "Por favor, seleccione una cita de la tabla.");
                 return;
             }
+            // Obtiene el ID de la cita
             int id = Integer.parseInt(txtCitas.getValueAt(fila, 0).toString());
-            
-            // 🚀 URL CORREGIDA: /citas/estado/{id}/CANCELADA
+
+              // Cambia el estado a CANCELADA
             ApiCliente.put("http://192.168.107.103:8081/citas/estado/" + id + "/CANCELADA");
-            
+
             JOptionPane.showMessageDialog(this, "Cita Cancelada con éxito.");
+             // Actualiza la tabla
             cargarCitas();
         } catch (Exception e) {
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Error al cancelar la cita.");
         }
     }//GEN-LAST:event_btnCancelarActionPerformed
-
+// Confirma una cita
     private void btnConfirmarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmarActionPerformed
-     try {
+        try {
             int fila = txtCitas.getSelectedRow();
+            // Verifica si seleccionó una cita
             if (fila == -1) {
                 JOptionPane.showMessageDialog(this, "Por favor, seleccione una cita de la tabla.");
                 return;
             }
+            // Obtiene el ID de la cita
             int id = Integer.parseInt(txtCitas.getValueAt(fila, 0).toString());
-            
-            // 🚀 URL CORREGIDA: /citas/estado/{id}/CONFIRMADA
+
+            // Cambia el estado a CONFIRMADA
             ApiCliente.put("http://192.168.107.103:8081/citas/estado/" + id + "/CONFIRMADA");
-            
+
             JOptionPane.showMessageDialog(this, "¡Cita Confirmada con éxito!");
-            cargarCitas(); // Recargamos la tabla para ver el cambio
+            cargarCitas(); // Refresca la tabla
         } catch (Exception e) {
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Error al confirmar la cita.");
