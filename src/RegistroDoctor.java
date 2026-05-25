@@ -14,14 +14,18 @@ import utils.ApiCliente;
  */
 public class RegistroDoctor extends javax.swing.JFrame {
 
-    /**
-     * Creates new form RegistroDoctor
+     /**
+     * Constructor principal de la ventana RegistroDoctor
+     * Inicializa los componentes visuales y carga las especialidades médicas
      */
     public RegistroDoctor() {
         initComponents();
         cargarEspecialidades();
     }
-
+    /**
+     * Método encargado de consultar las especialidades desde el backend
+     * y agregarlas al JComboBox cbEspecialidad
+     */
     private void cargarEspecialidades() {
         try {
             String respuesta = ApiCliente.get("http://192.168.107.103:8081/especialidades");
@@ -30,10 +34,13 @@ public class RegistroDoctor extends javax.swing.JFrame {
 
             for (int i = 0; i < array.length(); i++) {
                 JSONObject obj = array.getJSONObject(i);
+                // Agregamos el ID y nombre de la especialidad al ComboBox
+
                 cbEspecialidad.addItem(obj.getInt("id") + " - " + obj.getString("nombre")
                 );
             }
         } catch (Exception e) {
+             //  Si ocurre un error lo mostramos en consola
             e.printStackTrace();
         }
     }
@@ -248,7 +255,9 @@ public class RegistroDoctor extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
+         //  Cerramos la ventana actual
         this.dispose();
+        //  Abrimos el menú administrador
         new MenuAdministrador().setVisible(true);
     }//GEN-LAST:event_btnVolverActionPerformed
 
